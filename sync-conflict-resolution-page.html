@@ -1,0 +1,1963 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>双U盘同步 - 冲突处理工作台</title>
+  <style>
+    :root {
+      --bg: #f4f1e8;
+      --surface: #fffdf7;
+      --surface-2: #f8f6ef;
+      --ink: #18221f;
+      --muted: #64706b;
+      --line: #d8d2c2;
+      --line-strong: #bdb49e;
+      --teal: #0f766e;
+      --teal-2: #e2f3ef;
+      --blue: #2f5f8f;
+      --blue-2: #e5edf7;
+      --amber: #a45d08;
+      --amber-2: #fff2d5;
+      --red: #b3261e;
+      --red-2: #fde7e4;
+      --green: #2f6f46;
+      --green-2: #e6f2e8;
+      --shadow: 0 12px 32px rgba(32, 28, 18, 0.08);
+      --radius: 8px;
+      --nav: 248px;
+      --filter: 248px;
+      --list: 378px;
+      --bar: 72px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(24, 34, 31, 0.035) 1px, transparent 1px),
+        linear-gradient(rgba(24, 34, 31, 0.035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 28px 28px;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--nav) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 18px 14px;
+      background: #17231f;
+      color: #f8f6ef;
+      border-right: 1px solid #0d1512;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 42px;
+      padding: 0 8px;
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #d8c88f;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: #d8c88f;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .brand-name {
+      display: grid;
+      gap: 1px;
+    }
+
+    .brand-name strong {
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .brand-name span {
+      color: #adbaaf;
+      font-size: 12px;
+    }
+
+    .nav-section {
+      margin-top: 18px;
+    }
+
+    .nav-title {
+      padding: 0 10px 6px;
+      color: #91a098;
+      font-size: 12px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 38px;
+      padding: 0 10px;
+      margin: 2px 0;
+      color: #dce6df;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .nav-item.active {
+      color: #fffdf7;
+      background: #254139;
+      box-shadow: inset 3px 0 0 #d8c88f;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) var(--bar);
+      height: 100vh;
+    }
+
+    .topbar {
+      padding: 18px 22px 12px;
+      background: rgba(244, 241, 232, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .crumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .crumbs strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .page-title {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .title-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .title-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-button,
+    .text-button {
+      min-height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 160ms ease;
+    }
+
+    .icon-button {
+      width: 36px;
+    }
+
+    .text-button {
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .icon-button:hover,
+    .text-button:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .glyph {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      position: relative;
+    }
+
+    .glyph.refresh::before,
+    .glyph.refresh::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 2px solid currentColor;
+      border-left-color: transparent;
+      border-radius: 50%;
+    }
+
+    .glyph.refresh::after {
+      inset: auto 0 0 auto;
+      width: 5px;
+      height: 5px;
+      border: 0;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(15deg);
+    }
+
+    .glyph.log::before {
+      content: "";
+      position: absolute;
+      inset: 2px 3px;
+      border: 2px solid currentColor;
+      border-radius: 2px;
+    }
+
+    .glyph.log::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 5px;
+      top: 6px;
+      height: 2px;
+      background: currentColor;
+      box-shadow: 0 4px 0 currentColor;
+    }
+
+    .glyph.check::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 7px;
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+    }
+
+    .glyph.pause::before,
+    .glyph.pause::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      width: 3px;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    .glyph.pause::before {
+      left: 4px;
+    }
+
+    .glyph.pause::after {
+      right: 4px;
+    }
+
+    .summary {
+      padding: 12px 22px;
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr) repeat(4, minmax(132px, 0.55fr));
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 253, 247, 0.72);
+    }
+
+    .drive-card,
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 12px rgba(42, 34, 16, 0.04);
+    }
+
+    .drive-card {
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .drive-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .drive-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      min-width: 0;
+    }
+
+    .drive-token {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      background: #253a33;
+      color: #fffdf7;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+
+    .drive-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .drive-meta code {
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      padding: 1px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric {
+      min-height: 74px;
+      padding: 10px;
+      display: grid;
+      align-content: center;
+      gap: 2px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric strong {
+      font-size: 23px;
+      line-height: 1.15;
+    }
+
+    .metric.warning strong {
+      color: var(--amber);
+    }
+
+    .metric.danger strong {
+      color: var(--red);
+    }
+
+    .metric.success strong {
+      color: var(--green);
+    }
+
+    .workspace {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: var(--filter) var(--list) minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px 22px;
+    }
+
+    .panel {
+      min-width: 0;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      min-height: 46px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fbfaf5;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .panel-head small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .filter-panel,
+    .list-panel,
+    .detail-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .panel-scroll {
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .filters {
+      padding: 12px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .filter-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .filter-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .search-box,
+    .select-box {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 10px;
+      outline: none;
+    }
+
+    .search-box:focus,
+    .select-box:focus,
+    textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      min-height: 30px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .chip.active {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: var(--teal-2);
+      font-weight: 700;
+    }
+
+    .checkbox-row {
+      display: grid;
+      grid-template-columns: 18px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      min-height: 28px;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--teal);
+    }
+
+    .checkbox-row b {
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 12px;
+    }
+
+    .filter-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .progress-lines {
+      display: grid;
+      gap: 8px;
+    }
+
+    .progress-line {
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .progress-line span {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--teal);
+      width: var(--value);
+    }
+
+    .conflict-list {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+    }
+
+    .conflict-item {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      transition: 160ms ease;
+    }
+
+    .conflict-item:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .conflict-item.active {
+      border-color: var(--teal);
+      box-shadow: inset 4px 0 0 var(--teal), 0 8px 18px rgba(15, 118, 110, 0.12);
+    }
+
+    .item-top,
+    .item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .item-title {
+      min-width: 0;
+    }
+
+    .item-title strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.28;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-title span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge.danger {
+      color: var(--red);
+      background: var(--red-2);
+      border-color: #f3b7b1;
+    }
+
+    .badge.warning {
+      color: var(--amber);
+      background: var(--amber-2);
+      border-color: #e6bf75;
+    }
+
+    .badge.info {
+      color: var(--blue);
+      background: var(--blue-2);
+      border-color: #b8c8dc;
+    }
+
+    .badge.success {
+      color: var(--green);
+      background: var(--green-2);
+      border-color: #a9cfaf;
+    }
+
+    .badge.neutral {
+      color: var(--muted);
+      background: var(--surface-2);
+      border-color: var(--line);
+    }
+
+    .detail-body {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .detail-intro {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 12px;
+      background: #fffdf7;
+    }
+
+    .detail-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .detail-title h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+
+    .detail-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .meta-cell {
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 6px;
+    }
+
+    .meta-cell span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .meta-cell strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .resolution-panel {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8f6ef;
+    }
+
+    .resolution-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 750;
+      font-size: 13px;
+      transition: 160ms ease;
+    }
+
+    .action:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+
+    .action.primary {
+      color: #fff;
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .action.danger {
+      color: var(--red);
+      background: var(--red-2);
+      border-color: #efb6b0;
+    }
+
+    .resolution-state {
+      display: grid;
+      justify-items: end;
+      gap: 2px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .resolution-state strong {
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .detail-scroll {
+      overflow: auto;
+      padding: 14px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .section {
+      display: grid;
+      gap: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .compare-col {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .compare-head {
+      min-height: 38px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .compare-col.a .compare-head {
+      color: var(--blue);
+      background: var(--blue-2);
+    }
+
+    .compare-col.b .compare-head {
+      color: var(--amber);
+      background: var(--amber-2);
+    }
+
+    .field-list {
+      display: grid;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 8px;
+      padding: 9px 10px;
+      border-bottom: 1px solid #ede8dc;
+      min-height: 42px;
+      align-items: center;
+    }
+
+    .field-row:last-child {
+      border-bottom: 0;
+    }
+
+    .field-row span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field-row strong {
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .changed strong {
+      color: var(--red);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #ede8dc;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .history-table th {
+      color: var(--muted);
+      background: var(--surface-2);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .history-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .family-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .family-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .family-box h4 {
+      margin: 0;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .people-map {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .person-node {
+      min-height: 48px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 6px;
+      padding: 8px;
+      display: grid;
+      gap: 2px;
+    }
+
+    .person-node strong {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .person-node span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .person-node.owner {
+      border-color: var(--teal);
+      background: var(--teal-2);
+    }
+
+    .validation-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .validation-item {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: start;
+      padding: 9px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .status-dot.ok {
+      background: var(--green);
+    }
+
+    .status-dot.warn {
+      background: var(--amber);
+    }
+
+    .status-dot.stop {
+      background: var(--red);
+    }
+
+    .custom-merge {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 180px;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .merge-editor {
+      min-height: 92px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px;
+      outline: none;
+    }
+
+    .merge-fields {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      padding: 10px;
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .merge-fields label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .merge-fields input {
+      accent-color: var(--teal);
+    }
+
+    .bottom-bar {
+      min-height: var(--bar);
+      padding: 12px 22px;
+      background: #fffdf7;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 -10px 24px rgba(32, 28, 18, 0.06);
+    }
+
+    .bottom-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bottom-left strong {
+      color: var(--ink);
+    }
+
+    .bottom-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      border: 1px solid transparent;
+      transition: 160ms ease;
+    }
+
+    .primary-button {
+      color: #fff;
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .secondary-button {
+      color: var(--ink);
+      background: #fff;
+      border-color: var(--line);
+    }
+
+    .danger-button {
+      color: var(--red);
+      background: var(--red-2);
+      border-color: #efb6b0;
+    }
+
+    .primary-button:hover,
+    .secondary-button:hover,
+    .danger-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
+    }
+
+    .empty-note {
+      padding: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1320px) {
+      :root {
+        --nav: 72px;
+        --filter: 220px;
+        --list: 330px;
+      }
+
+      .brand-name,
+      .nav-title,
+      .nav-item span {
+        display: none;
+      }
+
+      .nav-item {
+        justify-content: center;
+      }
+
+      .summary {
+        grid-template-columns: repeat(2, minmax(260px, 1fr)) repeat(2, minmax(120px, 0.5fr));
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .content {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-panel,
+      .list-panel,
+      .detail-panel {
+        min-height: 360px;
+      }
+
+      .compare-grid,
+      .family-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 10px;
+      }
+
+      .brand {
+        margin: 0;
+        flex: 0 0 auto;
+      }
+
+      .nav-section {
+        margin: 0;
+        display: flex;
+        gap: 4px;
+      }
+
+      .nav-item {
+        min-width: 38px;
+      }
+
+      .topbar,
+      .summary,
+      .workspace,
+      .bottom-bar {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .page-title,
+      .resolution-panel,
+      .bottom-bar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .title-actions,
+      .bottom-actions,
+      .resolution-actions {
+        justify-content: stretch;
+      }
+
+      .title-actions > *,
+      .bottom-actions > *,
+      .resolution-actions > * {
+        flex: 1 1 auto;
+      }
+
+      .summary,
+      .meta-strip,
+      .custom-merge {
+        grid-template-columns: 1fr;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">乡</div>
+        <div class="brand-name">
+          <strong>人口信息平台</strong>
+          <span>离线数据管理</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">业务</div>
+        <div class="nav-item"><i class="nav-dot"></i><span>总览看板</span></div>
+        <div class="nav-item"><i class="nav-dot"></i><span>人员管理</span></div>
+        <div class="nav-item"><i class="nav-dot"></i><span>家庭管理</span></div>
+        <div class="nav-item"><i class="nav-dot"></i><span>高级查询</span></div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">数据</div>
+        <div class="nav-item"><i class="nav-dot"></i><span>备份恢复</span></div>
+        <div class="nav-item active"><i class="nav-dot"></i><span>双U盘同步</span></div>
+        <div class="nav-item"><i class="nav-dot"></i><span>审计日志</span></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div class="crumbs">
+          <span>数据管理</span>
+          <span>/</span>
+          <span>双U盘同步</span>
+          <span>/</span>
+          <strong>冲突处理</strong>
+        </div>
+        <div class="page-title">
+          <div>
+            <h1>同步冲突处理工作台</h1>
+            <div class="title-sub">同步会话 SYNC-20260720-003，当前处理范围：全乡镇，年度：2026</div>
+          </div>
+          <div class="title-actions">
+            <button class="text-button" type="button" title="重新扫描差异"><i class="glyph refresh"></i>重新扫描</button>
+            <button class="text-button" type="button" title="查看同步日志"><i class="glyph log"></i>同步日志</button>
+            <button class="icon-button" type="button" title="保存当前处理进度"><i class="glyph check"></i></button>
+          </div>
+        </div>
+      </header>
+
+      <section class="summary" aria-label="同步摘要">
+        <article class="drive-card">
+          <div class="drive-head">
+            <div class="drive-name"><span class="drive-token">A</span>主数据盘</div>
+            <span class="badge info">已验证</span>
+          </div>
+          <div class="drive-meta">
+            <span>数据包</span><code>塘河镇人口库</code>
+            <span>副本ID</span><code>replica-a-01f7</code>
+            <span>最后写入</span><code>2026-07-20 15:42</code>
+          </div>
+        </article>
+
+        <article class="drive-card">
+          <div class="drive-head">
+            <div class="drive-name"><span class="drive-token">B</span>同步副本盘</div>
+            <span class="badge info">同源</span>
+          </div>
+          <div class="drive-meta">
+            <span>数据族</span><code>family-town-9c22</code>
+            <span>副本ID</span><code>replica-b-62aa</code>
+            <span>最后写入</span><code>2026-07-20 16:18</code>
+          </div>
+        </article>
+
+        <article class="metric success">
+          <span>可自动合并</span>
+          <strong id="autoCount">128</strong>
+        </article>
+        <article class="metric warning">
+          <span>待人工处理</span>
+          <strong id="pendingCount">9</strong>
+        </article>
+        <article class="metric danger">
+          <span>阻塞冲突</span>
+          <strong id="blockCount">3</strong>
+        </article>
+        <article class="metric">
+          <span>已处理</span>
+          <strong id="doneCount">0</strong>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel filter-panel">
+          <div class="panel-head">
+            <div>
+              <h2>筛选</h2>
+              <small>按风险优先处理</small>
+            </div>
+          </div>
+          <div class="panel-scroll">
+            <div class="filters">
+              <div class="filter-group">
+                <label class="filter-label" for="keyword">搜索对象</label>
+                <input id="keyword" class="search-box" type="search" placeholder="姓名、身份证、户号、标签" />
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="village">所属村</label>
+                <select id="village" class="select-box">
+                  <option>全部村</option>
+                  <option>东桥村</option>
+                  <option>南湾村</option>
+                  <option>石岭村</option>
+                  <option>槐树村</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-label">严重程度</div>
+                <div class="chips">
+                  <button class="chip active" type="button">全部</button>
+                  <button class="chip" type="button">阻塞</button>
+                  <button class="chip" type="button">重要</button>
+                  <button class="chip" type="button">普通</button>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-label">冲突类型</div>
+                <label class="checkbox-row"><input type="checkbox" checked />人员字段 <b>4</b></label>
+                <label class="checkbox-row"><input type="checkbox" checked />家庭关系 <b>3</b></label>
+                <label class="checkbox-row"><input type="checkbox" checked />年度记录 <b>2</b></label>
+                <label class="checkbox-row"><input type="checkbox" checked />标签附件 <b>3</b></label>
+                <label class="checkbox-row"><input type="checkbox" checked />重复人员 <b>1</b></label>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-label">处理进度</div>
+                <div class="progress-lines">
+                  <div class="progress-line">
+                    <span><b>阻塞冲突</b><b>0/3</b></span>
+                    <div class="bar"><i style="--value: 0%"></i></div>
+                  </div>
+                  <div class="progress-line">
+                    <span><b>全部冲突</b><b id="progressText">0/12</b></span>
+                    <div class="bar"><i id="progressBar" style="--value: 0%"></i></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="filter-note">
+                强冲突未处理前不能执行同步。普通冲突可以暂不处理，但相关对象本次不会写入另一侧数据包。
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel list-panel">
+          <div class="panel-head">
+            <div>
+              <h2>冲突列表</h2>
+              <small id="listSubtitle">12 项需要确认</small>
+            </div>
+            <span class="badge warning">待处理</span>
+          </div>
+          <div class="panel-scroll">
+            <div class="conflict-list" id="conflictList"></div>
+          </div>
+        </section>
+
+        <section class="panel detail-panel">
+          <div class="panel-head">
+            <div>
+              <h2>冲突详情</h2>
+              <small>基准值 / U盘 A / U盘 B 对比</small>
+            </div>
+            <span class="badge danger" id="severityBadge">阻塞</span>
+          </div>
+
+          <div class="detail-body">
+            <div class="detail-intro">
+              <div class="detail-title-row">
+                <div class="detail-title">
+                  <h2 id="detailTitle">人员字段冲突</h2>
+                  <p id="detailDesc">同一人员的同一字段在两个副本中被修改为不同值，需要确认最终值。</p>
+                </div>
+                <span class="badge neutral" id="detailStatus">未处理</span>
+              </div>
+
+              <div class="meta-strip">
+                <div class="meta-cell">
+                  <span>涉及对象</span>
+                  <strong id="metaObject">张兰英</strong>
+                </div>
+                <div class="meta-cell">
+                  <span>所属村组</span>
+                  <strong id="metaVillage">东桥村 一组</strong>
+                </div>
+                <div class="meta-cell">
+                  <span>A端修改</span>
+                  <strong id="metaA">管理员 15:42</strong>
+                </div>
+                <div class="meta-cell">
+                  <span>B端修改</span>
+                  <strong id="metaB">临时账号 16:18</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="resolution-panel">
+              <div class="resolution-actions">
+                <button class="action primary" type="button" data-resolution="使用A">使用 A</button>
+                <button class="action primary" type="button" data-resolution="使用B">使用 B</button>
+                <button class="action" type="button" data-resolution="自定义合并">自定义合并</button>
+                <button class="action" type="button" data-resolution="保留两条">保留两条</button>
+                <button class="action danger" type="button" data-resolution="暂不处理">暂不处理</button>
+              </div>
+              <div class="resolution-state">
+                <span>当前选择</span>
+                <strong id="resolutionState">未选择</strong>
+              </div>
+            </div>
+
+            <div class="detail-scroll">
+              <section class="section">
+                <div class="section-title">
+                  <h3>字段对比</h3>
+                  <span class="badge info" id="compareHint">同字段冲突</span>
+                </div>
+
+                <div class="compare-grid">
+                  <article class="compare-col">
+                    <div class="compare-head">
+                      <span>分叉前基准值</span>
+                      <span>base</span>
+                    </div>
+                    <div class="field-list" id="baseFields"></div>
+                  </article>
+
+                  <article class="compare-col a">
+                    <div class="compare-head">
+                      <span>U盘 A 当前值</span>
+                      <span>replica-a</span>
+                    </div>
+                    <div class="field-list" id="aFields"></div>
+                  </article>
+
+                  <article class="compare-col b">
+                    <div class="compare-head">
+                      <span>U盘 B 当前值</span>
+                      <span>replica-b</span>
+                    </div>
+                    <div class="field-list" id="bFields"></div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="section" id="familySection">
+                <div class="section-title">
+                  <h3>家庭关系校验</h3>
+                  <span class="badge danger">需人工确认</span>
+                </div>
+                <div class="family-grid">
+                  <article class="family-box">
+                    <h4>U盘 A 家庭结构 <span class="badge info">分户</span></h4>
+                    <div class="people-map" id="familyA"></div>
+                  </article>
+                  <article class="family-box">
+                    <h4>U盘 B 家庭结构 <span class="badge warning">合户</span></h4>
+                    <div class="people-map" id="familyB"></div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="section">
+                <div class="section-title">
+                  <h3>系统校验</h3>
+                  <span class="badge warning">提交前必须通过</span>
+                </div>
+                <div class="validation-list" id="validationList"></div>
+              </section>
+
+              <section class="section">
+                <div class="section-title">
+                  <h3>自定义合并备注</h3>
+                  <span class="badge neutral">写入同步日志</span>
+                </div>
+                <div class="custom-merge">
+                  <textarea class="merge-editor" id="mergeNote">确认最终值前，请说明依据，例如电话回访、村干部核实、纸质证明材料等。</textarea>
+                  <div class="merge-fields">
+                    <label><input type="checkbox" checked />写入 A 盘</label>
+                    <label><input type="checkbox" checked />写入 B 盘</label>
+                    <label><input type="checkbox" />标记复核</label>
+                    <label><input type="checkbox" />生成报表备注</label>
+                  </div>
+                </div>
+              </section>
+
+              <section class="section">
+                <div class="section-title">
+                  <h3>修改流水</h3>
+                  <span class="badge neutral">只读</span>
+                </div>
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th>来源</th>
+                      <th>时间</th>
+                      <th>账号</th>
+                      <th>变更内容</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyRows"></tbody>
+                </table>
+              </section>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <footer class="bottom-bar">
+        <div class="bottom-left">
+          <strong id="bottomState">尚有 3 个阻塞冲突</strong>
+          <span>同步前将自动备份 A/B 两个数据包。</span>
+        </div>
+        <div class="bottom-actions">
+          <button class="secondary-button" type="button">保存处理进度</button>
+          <button class="secondary-button" type="button">全部校验</button>
+          <button class="danger-button" type="button">取消同步</button>
+          <button class="primary-button" id="syncButton" type="button" disabled>执行同步</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const conflicts = [
+      {
+        id: "C-001",
+        type: "人员字段",
+        title: "张兰英 手机号冲突",
+        object: "张兰英",
+        village: "东桥村 一组",
+        severity: "阻塞",
+        severityClass: "danger",
+        status: "未处理",
+        reason: "同一人员的手机号在两个副本中被修改为不同值。",
+        hint: "同字段冲突",
+        aMeta: "管理员 15:42",
+        bMeta: "录入员 16:18",
+        fields: {
+          base: [["手机号", "138****2491"], ["现住址", "东桥村一组 18 号"], ["医保状态", "2026 待确认"]],
+          a: [["手机号", "139****7028", true], ["现住址", "东桥村一组 18 号"], ["医保状态", "2026 待确认"]],
+          b: [["手机号", "137****4186", true], ["现住址", "东桥村一组 18 号"], ["医保状态", "2026 待确认"]]
+        },
+        family: false,
+        validation: [
+          ["warn", "手机号来源冲突，需要人工确认最终联系方式。", "阻塞"],
+          ["ok", "身份证号未重复，人员唯一性校验通过。", "通过"],
+          ["ok", "家庭关系未受本次修改影响。", "通过"]
+        ],
+        history: [
+          ["A盘", "2026-07-20 15:42", "管理员", "手机号由 138****2491 改为 139****7028"],
+          ["B盘", "2026-07-20 16:18", "录入员", "手机号由 138****2491 改为 137****4186"]
+        ]
+      },
+      {
+        id: "C-002",
+        type: "家庭关系",
+        title: "李建国家庭户主冲突",
+        object: "户号 DQ-0018",
+        village: "东桥村 二组",
+        severity: "阻塞",
+        severityClass: "danger",
+        status: "未处理",
+        reason: "同一家庭在 A/B 两端出现不同当前户主。",
+        hint: "家庭关系冲突",
+        aMeta: "管理员 14:31",
+        bMeta: "管理员 15:09",
+        fields: {
+          base: [["户主", "李建国"], ["家庭人数", "4"], ["家庭状态", "正常"]],
+          a: [["户主", "李建国"], ["家庭人数", "3", true], ["家庭状态", "分户", true]],
+          b: [["户主", "王秀梅", true], ["家庭人数", "5", true], ["家庭状态", "合户", true]]
+        },
+        family: true,
+        validation: [
+          ["stop", "当前家庭出现两个候选户主，禁止自动合并。", "阻塞"],
+          ["warn", "李明同时出现在两个当前家庭，需要选择最终户籍家庭。", "待处理"],
+          ["ok", "配偶关系未形成循环。", "通过"]
+        ],
+        history: [
+          ["A盘", "2026-07-20 14:31", "管理员", "将李明分户到新家庭 DQ-0042"],
+          ["B盘", "2026-07-20 15:09", "管理员", "将王秀梅设置为户主并合入王芳"]
+        ]
+      },
+      {
+        id: "C-003",
+        type: "年度记录",
+        title: "赵春华 2026 医保状态冲突",
+        object: "赵春华",
+        village: "南湾村 三组",
+        severity: "重要",
+        severityClass: "warning",
+        status: "未处理",
+        reason: "同一年度医保状态分别被设置为已缴和免缴。",
+        hint: "年度字段冲突",
+        aMeta: "医保账号 11:20",
+        bMeta: "录入员 16:03",
+        fields: {
+          base: [["年度", "2026"], ["医保状态", "待确认"], ["凭证附件", "无"]],
+          a: [["年度", "2026"], ["医保状态", "已缴", true], ["凭证附件", "缴费截图 A-8821", true]],
+          b: [["年度", "2026"], ["医保状态", "免缴", true], ["凭证附件", "低保证明 B-0192", true]]
+        },
+        family: false,
+        validation: [
+          ["warn", "已缴和免缴不能同时作为最终状态。", "待处理"],
+          ["ok", "两端均有证明材料，可进入人工核验。", "通过"],
+          ["ok", "不影响家庭关系。", "通过"]
+        ],
+        history: [
+          ["A盘", "2026-07-20 11:20", "医保账号", "医保状态由待确认改为已缴"],
+          ["B盘", "2026-07-20 16:03", "录入员", "医保状态由待确认改为免缴"]
+        ]
+      },
+      {
+        id: "C-004",
+        type: "重复人员",
+        title: "疑似重复人员 王小军",
+        object: "王小军",
+        village: "石岭村 一组",
+        severity: "阻塞",
+        severityClass: "danger",
+        status: "未处理",
+        reason: "A/B 两端新增了相同身份证号但不同人员 ID 的档案。",
+        hint: "重复人员冲突",
+        aMeta: "管理员 09:11",
+        bMeta: "录入员 10:42",
+        fields: {
+          base: [["人员ID", "无"], ["身份证号", "无"], ["所属家庭", "无"]],
+          a: [["人员ID", "P-A7781", true], ["身份证号", "410***198706152219", true], ["所属家庭", "SL-0091", true]],
+          b: [["人员ID", "P-B5520", true], ["身份证号", "410***198706152219", true], ["所属家庭", "SL-0091", true]]
+        },
+        family: false,
+        validation: [
+          ["stop", "身份证号重复，必须合并人员或保留为疑似重复。", "阻塞"],
+          ["warn", "两个档案均有关联附件，合并时需要处理附件归属。", "待处理"],
+          ["ok", "家庭户号一致。", "通过"]
+        ],
+        history: [
+          ["A盘", "2026-07-20 09:11", "管理员", "新增人员 P-A7781"],
+          ["B盘", "2026-07-20 10:42", "录入员", "新增人员 P-B5520"]
+        ]
+      },
+      {
+        id: "C-005",
+        type: "标签附件",
+        title: "低保标签被停用后继续添加",
+        object: "低保复核",
+        village: "槐树村 二组",
+        severity: "重要",
+        severityClass: "warning",
+        status: "未处理",
+        reason: "A 端停用标签，B 端继续给 6 人添加该标签。",
+        hint: "标签状态冲突",
+        aMeta: "管理员 13:00",
+        bMeta: "报表账号 14:02",
+        fields: {
+          base: [["标签状态", "正常"], ["使用人数", "31"], ["标签分类", "民政"]],
+          a: [["标签状态", "停用", true], ["使用人数", "31"], ["标签分类", "民政"]],
+          b: [["标签状态", "正常"], ["使用人数", "37", true], ["标签分类", "民政"]]
+        },
+        family: false,
+        validation: [
+          ["warn", "停用标签不能继续新增使用。", "待处理"],
+          ["ok", "既有标签历史可保留。", "通过"],
+          ["ok", "不影响人员唯一性。", "通过"]
+        ],
+        history: [
+          ["A盘", "2026-07-20 13:00", "管理员", "停用标签 低保复核"],
+          ["B盘", "2026-07-20 14:02", "报表账号", "为 6 人添加标签 低保复核"]
+        ]
+      },
+      {
+        id: "C-006",
+        type: "人员字段",
+        title: "刘海军 人口状态冲突",
+        object: "刘海军",
+        village: "南湾村 一组",
+        severity: "重要",
+        severityClass: "warning",
+        status: "未处理",
+        reason: "A 端标记迁出，B 端更新为常住并修改住址。",
+        hint: "状态冲突",
+        aMeta: "管理员 12:08",
+        bMeta: "录入员 12:33",
+        fields: {
+          base: [["人口状态", "正常"], ["居住状态", "外出"], ["现住址", "南湾村一组 5 号"]],
+          a: [["人口状态", "迁出", true], ["居住状态", "外出"], ["现住址", "浙江省杭州市"]],
+          b: [["人口状态", "正常"], ["居住状态", "常住", true], ["现住址", "南湾村一组 5 号", true]]
+        },
+        family: false,
+        validation: [
+          ["warn", "迁出与常住互斥，需要核实最终人口状态。", "待处理"],
+          ["ok", "亲属关系保留。", "通过"],
+          ["ok", "年度快照不被覆盖。", "通过"]
+        ],
+        history: [
+          ["A盘", "2026-07-20 12:08", "管理员", "人口状态由正常改为迁出"],
+          ["B盘", "2026-07-20 12:33", "录入员", "居住状态由外出改为常住"]
+        ]
+      }
+    ];
+
+    const listEl = document.getElementById("conflictList");
+    const baseFields = document.getElementById("baseFields");
+    const aFields = document.getElementById("aFields");
+    const bFields = document.getElementById("bFields");
+    const familySection = document.getElementById("familySection");
+    const familyA = document.getElementById("familyA");
+    const familyB = document.getElementById("familyB");
+    const validationList = document.getElementById("validationList");
+    const historyRows = document.getElementById("historyRows");
+    const resolutionState = document.getElementById("resolutionState");
+    const detailStatus = document.getElementById("detailStatus");
+    const doneCount = document.getElementById("doneCount");
+    const pendingCount = document.getElementById("pendingCount");
+    const blockCount = document.getElementById("blockCount");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const bottomState = document.getElementById("bottomState");
+    const syncButton = document.getElementById("syncButton");
+
+    let selectedId = conflicts[0].id;
+    const resolutions = {};
+
+    function badgeForStatus(status) {
+      if (status === "已处理") return "success";
+      if (status === "暂不处理") return "neutral";
+      return "warning";
+    }
+
+    function renderList() {
+      listEl.innerHTML = conflicts.map((item) => {
+        const selected = item.id === selectedId ? " active" : "";
+        const status = resolutions[item.id] || item.status;
+        return `
+          <button class="conflict-item${selected}" type="button" data-id="${item.id}">
+            <div class="item-top">
+              <div class="item-title">
+                <strong>${item.title}</strong>
+                <span>${item.id} · ${item.type} · ${item.village}</span>
+              </div>
+              <span class="badge ${item.severityClass}">${item.severity}</span>
+            </div>
+            <div class="item-bottom">
+              <span class="badge ${badgeForStatus(status)}">${status}</span>
+              <span class="badge neutral">${item.object}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".conflict-item").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedId = button.dataset.id;
+          renderList();
+          renderDetail();
+        });
+      });
+    }
+
+    function fieldRows(fields) {
+      return fields.map(([label, value, changed]) => `
+        <div class="field-row ${changed ? "changed" : ""}">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderFamily(item) {
+      if (!item.family) {
+        familySection.style.display = "none";
+        return;
+      }
+
+      familySection.style.display = "grid";
+      const aNodes = [
+        ["李建国", "户主 · 父亲", true],
+        ["刘桂香", "配偶 · 常住"],
+        ["李梅", "女儿 · 同户"],
+        ["李明", "儿子 · 已分户"]
+      ];
+      const bNodes = [
+        ["王秀梅", "户主 · 母亲", true],
+        ["李建国", "配偶 · 常住"],
+        ["李梅", "女儿 · 同户"],
+        ["王芳", "母亲 · 新合入"]
+      ];
+
+      familyA.innerHTML = aNodes.map(([name, desc, owner]) => `
+        <div class="person-node ${owner ? "owner" : ""}">
+          <strong>${name}</strong>
+          <span>${desc}</span>
+        </div>
+      `).join("");
+
+      familyB.innerHTML = bNodes.map(([name, desc, owner]) => `
+        <div class="person-node ${owner ? "owner" : ""}">
+          <strong>${name}</strong>
+          <span>${desc}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderDetail() {
+      const item = conflicts.find((entry) => entry.id === selectedId);
+      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailDesc").textContent = item.reason;
+      document.getElementById("metaObject").textContent = item.object;
+      document.getElementById("metaVillage").textContent = item.village;
+      document.getElementById("metaA").textContent = item.aMeta;
+      document.getElementById("metaB").textContent = item.bMeta;
+      document.getElementById("compareHint").textContent = item.hint;
+
+      const currentResolution = resolutions[item.id] || "未选择";
+      resolutionState.textContent = currentResolution;
+      detailStatus.textContent = currentResolution === "未选择" ? "未处理" : currentResolution;
+      detailStatus.className = `badge ${currentResolution === "未选择" ? "neutral" : "success"}`;
+
+      const severityBadge = document.getElementById("severityBadge");
+      severityBadge.textContent = item.severity;
+      severityBadge.className = `badge ${item.severityClass}`;
+
+      baseFields.innerHTML = fieldRows(item.fields.base);
+      aFields.innerHTML = fieldRows(item.fields.a);
+      bFields.innerHTML = fieldRows(item.fields.b);
+      renderFamily(item);
+
+      validationList.innerHTML = item.validation.map(([kind, text, tag]) => {
+        const mark = kind === "ok" ? "✓" : kind === "warn" ? "!" : "×";
+        const badgeClass = kind === "ok" ? "success" : kind === "warn" ? "warning" : "danger";
+        return `
+          <div class="validation-item">
+            <span class="status-dot ${kind}">${mark}</span>
+            <span>${text}</span>
+            <span class="badge ${badgeClass}">${tag}</span>
+          </div>
+        `;
+      }).join("");
+
+      historyRows.innerHTML = item.history.map((row) => `
+        <tr>
+          <td>${row[0]}</td>
+          <td>${row[1]}</td>
+          <td>${row[2]}</td>
+          <td>${row[3]}</td>
+        </tr>
+      `).join("");
+    }
+
+    function updateProgress() {
+      const resolved = Object.keys(resolutions).filter((id) => resolutions[id] !== "未选择").length;
+      const blockingLeft = conflicts.filter((item) => item.severity === "阻塞" && !resolutions[item.id]).length;
+      const pendingLeft = conflicts.length - resolved;
+      doneCount.textContent = resolved;
+      pendingCount.textContent = pendingLeft;
+      blockCount.textContent = blockingLeft;
+      progressText.textContent = `${resolved}/${conflicts.length}`;
+      progressBar.style.setProperty("--value", `${Math.round((resolved / conflicts.length) * 100)}%`);
+      bottomState.textContent = blockingLeft > 0 ? `尚有 ${blockingLeft} 个阻塞冲突` : "阻塞冲突已处理，可进行全部校验";
+      syncButton.disabled = blockingLeft > 0;
+    }
+
+    document.querySelectorAll("[data-resolution]").forEach((button) => {
+      button.addEventListener("click", () => {
+        resolutions[selectedId] = button.dataset.resolution;
+        renderList();
+        renderDetail();
+        updateProgress();
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chip.parentElement.querySelectorAll(".chip").forEach((item) => item.classList.remove("active"));
+        chip.classList.add("active");
+      });
+    });
+
+    renderList();
+    renderDetail();
+    updateProgress();
+  </script>
+</body>
+</html>
